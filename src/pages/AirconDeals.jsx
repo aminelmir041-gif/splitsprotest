@@ -113,7 +113,7 @@ const AirconDeals = () => {
     "@context": "https://schema.org",
     "@type": "HVACBusiness",
     name: "SplitsPro",
-    url: "https://splitspro.com.au/aircon-deals",
+    url: "https://splitspro.com.au/aircon-deals/",
     telephone: "+61414698435",
     areaServed: ["Sydney", "Central Coast NSW", "Wollongong NSW"],
     address: { "@type": "PostalAddress", addressLocality: "Bass Hill", addressRegion: "NSW", addressCountry: "AU" },
@@ -136,7 +136,7 @@ const AirconDeals = () => {
       <Helmet>
         <title>Split Systems Fully Installed with Electrical Circuit Included | Sydney | SplitsPro</title>
         <meta name="description" content="Rinnai 2.5kW $1,700 fully installed. Daikin Cora 2.5kW $2,000. Standard installation includes electrical circuit, bracket, isolator and pipework." />
-        <link rel="canonical" href="https://splitspro.com.au/aircon-deals" />
+        <link rel="canonical" href="https://splitspro.com.au/aircon-deals/" />
         <meta property="og:title" content="Rinnai & Daikin Split Systems Supplied & Installed | SplitsPro Sydney" />
         <meta property="og:description" content="Your standard-install price includes the unit, electrical circuit, isolator, bracket and pipework. Compare sizes and prices, then call for a free no-pressure consultation." />
         <meta property="og:type" content="website" />

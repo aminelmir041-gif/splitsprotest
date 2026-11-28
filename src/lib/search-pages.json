@@ -54,5 +54,28 @@
   "/split-system-cleaning/": {
     "title": "Air Conditioner Cleaning in Sydney for Split Systems | SplitsPro",
     "description": "See what a SplitsPro indoor split system clean covers, from the filters and indoor coil to the accessible blower wheel and drain, and ask about a musty smell."
+  },
+  "/aircon-deals/": {
+    "title": "Split System Air Conditioning Deals & Installed Prices | Sydney | SplitsPro",
+    "description": "Compare SplitsPro supplied and installed split system air conditioning offers in Sydney, including Rinnai and Daikin. Check standard installation inclusions and request a quote.",
+    "heading": "Split system air conditioning deals in Sydney",
+    "links": [
+      [
+        "/split-system-installation-sydney/",
+        "Compare split system installation prices"
+      ],
+      [
+        "/aircon-installation-guide/",
+        "Air conditioner sizing calculator"
+      ],
+      [
+        "/aircon-quote-guide/",
+        "Air conditioning quote checklist"
+      ],
+      [
+        "/contact/",
+        "Contact SplitsPro"
+      ]
+    ]
   }
 }
