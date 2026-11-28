@@ -40,7 +40,7 @@ export default function DuctedPricingCarousel() {
           {brands.map((b,bi) => <div key={b.name} hidden={bi!==selected}>
             <div className="grid grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] items-center gap-2 px-3 py-4 sm:gap-10 sm:px-10 sm:py-7">
               <figure className="min-w-0 self-stretch flex flex-col justify-center">
-                <img src={b.image} alt={b.name+" ducted air conditioning indoor and outdoor units, representative product range"} loading={bi===0?"eager":"lazy"} decoding="async" className="mx-auto h-[155px] w-full object-contain mix-blend-multiply sm:h-[240px]" onError={e=>{e.currentTarget.style.visibility="hidden";}} />
+                <img src={b.image} alt={b.name+" ducted air conditioning indoor and outdoor units, representative product range"} loading="lazy" decoding="async" className="mx-auto h-[155px] w-full object-contain mix-blend-multiply sm:h-[240px]" onError={e=>{e.currentTarget.style.visibility="hidden";}} />
                 <figcaption className="mt-1 text-center text-[10px] leading-tight text-[#6E6E73]">Model appearance may vary</figcaption>
               </figure>
               <div className="relative min-w-0 overflow-hidden">

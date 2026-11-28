@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import "@/App.css";
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
 import { ReactLenis, useLenis } from "lenis/react";
@@ -16,30 +16,30 @@ import { LOGO } from "@/lib/data";
 
 import searchPages from "@/lib/search-pages.json";
 import Home from "@/pages/Home";
-import About from "@/pages/About";
-import Workmanship from "@/pages/Workmanship";
-import SplitSystems from "@/pages/SplitSystems";
-import Ducted from "@/pages/Ducted";
-import DuctedDaikinRinnai from "@/pages/DuctedDaikinRinnai";
-import Cleaning from "@/pages/Cleaning";
-import SplitSystemCleaning from "@/pages/SplitSystemCleaning";
-import CleaningCheckout from "@/pages/CleaningCheckout";
-import ColonyFormingUnits from "@/pages/ColonyFormingUnits";
-import AirconColonyStudy from "@/pages/AirconColonyStudy";
-import DuctedCleaning from "@/pages/DuctedCleaning";
-import Repairs from "@/pages/Repairs";
-import Servicing from "@/pages/Servicing";
-import Gallery from "@/pages/Gallery";
-import Reviews from "@/pages/Reviews";
-import ServiceAreas from "@/pages/ServiceAreas";
-import FAQ from "@/pages/FAQ";
-import Contact from "@/pages/Contact";
-import BrandPage from "@/pages/BrandPage";
-import ZenaSpecial from "@/pages/ZenaSpecial";
-import GoogleAdsLanding from "@/pages/GoogleAdsLanding";
-import AirconDeals from "@/pages/AirconDeals";
-import PaymentOptions from "@/pages/PaymentOptions";
-import DealPayment from "@/pages/DealPayment";
+const About = lazy(() => import("@/pages/About"));
+const Workmanship = lazy(() => import("@/pages/Workmanship"));
+const SplitSystems = lazy(() => import("@/pages/SplitSystems"));
+const Ducted = lazy(() => import("@/pages/Ducted"));
+const DuctedDaikinRinnai = lazy(() => import("@/pages/DuctedDaikinRinnai"));
+const Cleaning = lazy(() => import("@/pages/Cleaning"));
+const SplitSystemCleaning = lazy(() => import("@/pages/SplitSystemCleaning"));
+const CleaningCheckout = lazy(() => import("@/pages/CleaningCheckout"));
+const ColonyFormingUnits = lazy(() => import("@/pages/ColonyFormingUnits"));
+const AirconColonyStudy = lazy(() => import("@/pages/AirconColonyStudy"));
+const DuctedCleaning = lazy(() => import("@/pages/DuctedCleaning"));
+const Repairs = lazy(() => import("@/pages/Repairs"));
+const Servicing = lazy(() => import("@/pages/Servicing"));
+const Gallery = lazy(() => import("@/pages/Gallery"));
+const Reviews = lazy(() => import("@/pages/Reviews"));
+const ServiceAreas = lazy(() => import("@/pages/ServiceAreas"));
+const FAQ = lazy(() => import("@/pages/FAQ"));
+const Contact = lazy(() => import("@/pages/Contact"));
+const BrandPage = lazy(() => import("@/pages/BrandPage"));
+const ZenaSpecial = lazy(() => import("@/pages/ZenaSpecial"));
+const GoogleAdsLanding = lazy(() => import("@/pages/GoogleAdsLanding"));
+const AirconDeals = lazy(() => import("@/pages/AirconDeals"));
+const PaymentOptions = lazy(() => import("@/pages/PaymentOptions"));
+const DealPayment = lazy(() => import("@/pages/DealPayment"));
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -65,11 +65,12 @@ const AnimatedRoutes = () => {
     <AnimatePresence mode="wait">
       <motion.div
         key={location.pathname}
-        initial={{ opacity: 0 }}
+        initial={location.pathname === "/" ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
       >
+        <Suspense fallback={<div className="min-h-[50vh]" aria-busy="true" />}>
         <Routes location={location}>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
@@ -111,6 +112,7 @@ const AnimatedRoutes = () => {
           <Route path="/contact" element={<Contact />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </Suspense>
       </motion.div>
     </AnimatePresence>
   );

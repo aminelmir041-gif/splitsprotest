@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLenis } from "lenis/react";
 import { motion, useMotionValue, useSpring, useTransform, useScroll, useReducedMotion } from "framer-motion";
@@ -8,7 +8,6 @@ import {
   SectionHeading, Overline, CTASection, ProcessTimeline, BrandStrip, WhyGrid, Airflow,
   GoogleRating, ServiceReviews,
 } from "../components/sections";
-import ServiceAreasMap from "../components/ServiceAreasMap";
 import QuoteForm from "../components/QuoteForm";
 import DuctedPricingCarousel from "../components/DuctedPricingCarousel";
 import SplitPricingCarousel from "../components/SplitPricingCarousel";
@@ -18,6 +17,8 @@ import {
 import {
   Accordion, AccordionContent, AccordionItem, AccordionTrigger,
 } from "../components/ui/accordion";
+
+const ServiceAreasMap = lazy(() => import("../components/ServiceAreasMap"));
 
 const scrollToEnquiry = (lenis) => {
   const el = document.getElementById("enquiry");
@@ -51,7 +52,7 @@ const Hero = () => {
   return (
     <section ref={ref} onMouseMove={onMove} data-testid="hero" className="relative h-screen min-h-[680px] overflow-hidden">
       <motion.div className="absolute inset-0 -z-10" style={{ scale: zoom, x: imgX, y: imgY }}>
-        <img src={IMAGES.heroLiving} alt="Premium modern Australian living room with wall-mounted split system air conditioning" className="h-full w-full scale-110 object-cover" />
+        <img src="/images/home-hero-1600.webp" srcSet="/images/home-hero-900.webp 900w, /images/home-hero-1600.webp 1600w" sizes="100vw" fetchPriority="high" loading="eager" decoding="async" width={1600} height={854} alt="Premium modern Australian living room with wall-mounted split system air conditioning" className="h-full w-full scale-110 object-cover" />
         <div className="absolute inset-0 hero-overlay-lr" />
         <div className="absolute inset-0 hero-overlay-base" />
       </motion.div>
@@ -59,31 +60,31 @@ const Hero = () => {
       <Airflow className="z-0 opacity-50" />
 
       <motion.div className="sp-container relative z-10 flex h-full flex-col justify-center pt-28 pb-36 sm:pt-24 sm:pb-32" style={{ y: contentY, opacity: fade }}>
-        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.5 }}>
+        <motion.div initial={false}>
           
         </motion.div>
 
         <h1 className="mt-6 max-w-4xl font-serif text-5xl font-medium leading-[1.0] tracking-tight text-white sm:text-6xl lg:text-8xl">
           {["Air Conditioning Sydney", "Lifetime Installation Guarantee"].map((line, i) => (
             <span key={line} className="block overflow-hidden py-1">
-              <motion.span className="block" initial={{ y: "110%" }} animate={{ y: "0%" }} transition={{ duration: 1, delay: 0.55 + i * 0.12, ease: [0.16, 1, 0.3, 1] }}>
+              <motion.span className="block" initial={false}>
                 {line}
               </motion.span>
             </span>
           ))}
         </h1>
 
-        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.9 }}
+        <motion.p initial={false}
           className="mt-7 max-w-xl text-lg leading-relaxed text-white/85 sm:text-xl">
           Sydney’s split-system and ducted air conditioning specialists. From South West Sydney to the Eastern Suburbs, across the Inner West, Western Sydney, North Shore and Northern Beaches. We’ll help you choose the right system for your home and install it with precision and care.
         </motion.p>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 1.05 }} className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <motion.div initial={false} className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <button onClick={() => scrollToEnquiry(lenis)} data-testid="hero-quote-btn" className="btn-glass justify-center !px-7 !py-3">Free Quote &amp; Plan <ArrowUpRight className="h-4 w-4" /></button>
           <a href={PHONE_TEL} data-testid="hero-call-btn" className="btn-glass-outline justify-center !px-7 !py-3"><Phone className="h-4 w-4" /> Call {PHONE}</a>
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 1.25 }} className="mt-9 max-w-lg">
+        <motion.div initial={false} className="mt-9 max-w-lg">
           <GoogleRating light />
           <figure data-testid="hero-featured-review" className="mt-5 border-l-2 border-[#FBBC04] pl-4">
             <p className="text-yellow-400 tracking-widest text-sm">{"★".repeat(FEATURED_REVIEW.rating)}</p>
@@ -300,7 +301,7 @@ const Services = () => (
           <Reveal key={s.slug} delay={(i % 2) * 0.1}>
             <Link to={`/${s.slug}`} data-testid={`service-card-${i}`} className="hover-rise group block h-full overflow-hidden rounded-2xl border border-[#E5E5EA] bg-white soft-shadow-sm">
               <div className="relative aspect-[4/3] overflow-hidden">
-                <img src={s.image} alt={s.title} loading="lazy" className={`h-full w-full object-cover ${s.pos || "object-center"}`} />
+                <img src={s.image} alt={s.title} loading="lazy" decoding="async" className={`h-full w-full object-cover ${s.pos || "object-center"}`} />
               </div>
               <div className="p-8">
                 <div className="flex items-center gap-3">
@@ -346,7 +347,7 @@ const GalleryPreview = () => (
         ].map((g, i) => (
           <Reveal key={i} delay={i * 0.08}>
             <div className="group img-reveal relative overflow-hidden rounded-2xl soft-shadow-sm">
-              <img src={g.src} alt={g.t} loading="lazy" className="img-zoom aspect-[3/4] w-full object-cover" />
+              <img src={g.src} alt={g.t} loading="lazy" decoding="async" className="img-zoom aspect-[3/4] w-full object-cover" />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-5 opacity-0 transition-opacity duration-500 group-hover:opacity-100">
                 <span className="font-serif text-lg text-white">{g.t}</span>
               </div>
@@ -371,6 +372,22 @@ const Process = () => (
   </section>
 );
 
+const DeferredServiceMap = () => {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) { setVisible(true); return; }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setVisible(true); observer.disconnect(); }
+    }, { rootMargin: "400px" });
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  return <div ref={ref} className="min-h-[360px]">
+    {visible && <Suspense fallback={<div className="min-h-[360px]" aria-label="Loading service area map" />}><ServiceAreasMap /></Suspense>}
+  </div>;
+};
+
 const ServiceAreas = () => (
   <section className="bg-[#F5F5F7] py-28 pb-40 sm:py-36" data-testid="areas-section">
     <div className="sp-container">
@@ -381,7 +398,7 @@ const ServiceAreas = () => (
       />
       <a className="mt-5 inline-block font-semibold underline" href="/split-systems/bass-hill-bankstown/">Split system installation in Bass Hill and Bankstown</a>
       <div className="mt-14">
-        <ServiceAreasMap />
+        <DeferredServiceMap />
       </div>
     </div>
   </section>

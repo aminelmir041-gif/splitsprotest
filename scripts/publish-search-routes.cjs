@@ -82,6 +82,7 @@ for (const url of locations) {
       (meta.content || '') + '<nav aria-label="SplitsPro services"><ul>' + links + '</ul></nav></main></div>');
   }
   html = html.replace('</head>', '<link data-rh="true" rel="canonical" href="' + escapeHtml(urlFor(route)) + '"></head>');
+  if (route === '/') html = html.replace('</head>', '<link rel="preload" as="image" href="/images/home-hero-1600.webp" imagesrcset="/images/home-hero-900.webp 900w, /images/home-hero-1600.webp 1600w" imagesizes="100vw" fetchpriority="high"></head>');
   fs.mkdirSync(path.dirname(file), {recursive: true});
   fs.writeFileSync(file, html);
 }
