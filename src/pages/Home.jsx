@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import westernSydneyAreas from "../lib/western-sydney-areas.json";
 import { useLenis } from "lenis/react";
 import { motion, useMotionValue, useSpring, useTransform, useScroll, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Phone, ChevronLeft, ChevronRight } from "lucide-react";
@@ -27,7 +28,7 @@ const scrollToEnquiry = (lenis) => {
   else el.scrollIntoView({ behavior: "smooth", block: "start" });
 };
 
-const Hero = () => {
+const Hero = ({ area }) => {
   const lenis = useLenis();
   const ref = useRef(null);
   const mx = useMotionValue(0);
@@ -50,7 +51,7 @@ const Hero = () => {
   };
 
   return (
-    <section ref={ref} onMouseMove={onMove} data-testid="hero" className="relative h-screen min-h-[680px] overflow-hidden">
+    <section ref={ref} onMouseMove={onMove} data-testid="hero" className={area ? "relative h-screen min-h-[900px] overflow-hidden sm:min-h-[780px] lg:min-h-[680px]" : "relative h-screen min-h-[680px] overflow-hidden"}>
       <motion.div className="absolute inset-0 -z-10" style={{ scale: zoom, x: imgX, y: imgY }}>
         <img src="/images/home-hero-1600.webp" srcSet="/images/home-hero-900.webp 900w, /images/home-hero-1600.webp 1600w" sizes="100vw" fetchPriority="high" loading="eager" decoding="async" width={1600} height={854} alt="Premium modern Australian living room with wall-mounted split system air conditioning" className="h-full w-full scale-110 object-cover" />
         <div className="absolute inset-0 hero-overlay-lr" />
@@ -64,8 +65,8 @@ const Hero = () => {
           
         </motion.div>
 
-        <h1 className="mt-6 max-w-4xl font-serif text-5xl font-medium leading-[1.0] tracking-tight text-white sm:text-6xl lg:text-8xl">
-          {["Air Conditioning Sydney", "Lifetime Installation Guarantee"].map((line, i) => (
+        <h1 className={`mt-6 max-w-4xl font-serif font-medium leading-[1.0] tracking-tight text-white ${area ? "text-4xl sm:text-6xl lg:text-7xl" : "text-5xl sm:text-6xl lg:text-8xl"}`}>
+          {[area ? `Air Conditioning ${area.name}` : "Air Conditioning Sydney", "Lifetime Installation Guarantee"].map((line, i) => (
             <span key={line} className="block overflow-hidden py-1">
               <motion.span className="block" initial={false}>
                 {line}
@@ -76,7 +77,7 @@ const Hero = () => {
 
         <motion.p initial={false}
           className="mt-7 max-w-xl text-lg leading-relaxed text-white/85 sm:text-xl">
-          Sydney’s split-system and ducted air conditioning specialists. From South West Sydney to the Eastern Suburbs, across the Inner West, Western Sydney, North Shore and Northern Beaches. We’ll help you choose the right system for your home and install it with precision and care.
+          {area ? area.intro : "Sydney’s split-system and ducted air conditioning specialists. From South West Sydney to the Eastern Suburbs, across the Inner West, Western Sydney, North Shore and Northern Beaches. We’ll help you choose the right system for your home and install it with precision and care."}
         </motion.p>
 
         <motion.div initial={false} className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -103,13 +104,13 @@ const Hero = () => {
   );
 };
 
-const TrustBanner = () => (
+const TrustBanner = ({ area }) => (
   <section aria-label="Why homeowners trust SplitsPro" className="bg-white py-24 sm:py-32">
     <div className="sp-container max-w-4xl">
       <Reveal><Overline>Free Quote &amp; Plan</Overline></Reveal>
       <Reveal delay={0.05}>
         <h2 className="mt-5 font-serif text-4xl font-medium leading-[1.08] tracking-tight text-[#1D1D1F] md:text-5xl text-balance">
-          Trusted by homeowners across Western Sydney
+          {area ? `Your air conditioning quote in ${area.name}` : "Trusted by homeowners across Western Sydney"}
         </h2>
       </Reveal>
       <Reveal delay={0.1}><div className="mt-7"><GoogleRating /></div></Reveal>
@@ -129,12 +130,12 @@ const TrustBanner = () => (
   </section>
 );
 
-const EnquirySection = () => (
+const EnquirySection = ({ area }) => (
   <section id="enquiry" className="scroll-mt-24 bg-white py-24 sm:py-32" data-testid="enquiry-section">
     <div className="sp-container max-w-3xl">
       <Reveal delay={0.12}>
         <div className="rounded-2xl border border-[#E5E5EA] bg-white p-8 soft-shadow sm:p-10">
-          <h3 className="font-serif text-2xl text-[#1D1D1F]">Request your free quote</h3>
+          <h3 className="font-serif text-2xl text-[#1D1D1F]">{area ? `Request your free ${area.name} quote` : "Request your free quote"}</h3>
           <p className="mt-2 text-sm text-[#6E6E73]">We&apos;ll be in touch shortly.</p>
           <div className="mt-8"><QuoteForm /></div>
         </div>
@@ -165,7 +166,7 @@ const CLEANING_PHOTOS = [
   { src: "/landing/splitspro-process-covers.png", alt: "SplitsPro cleaning job showing cleaned removable air conditioner covers", caption: "Cleaned covers ready for reassembly" },
 ];
 
-const CleaningMaintenancePreview = () => {
+const CleaningMaintenancePreview = ({ area }) => {
   const [photoIndex, setPhotoIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const reducedMotion = useReducedMotion();
@@ -182,9 +183,9 @@ const CleaningMaintenancePreview = () => {
     <div className="sp-container">
       <div className="max-w-3xl">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8B754F]">Air conditioner care</p>
-        <h2 id="cleaning-maintenance-title" className="mt-3 font-serif text-3xl text-[#1D1D1F] sm:text-4xl">Air Conditioner Cleaning &amp; Maintenance in Sydney</h2>
+        <h2 id="cleaning-maintenance-title" className="mt-3 font-serif text-3xl text-[#1D1D1F] sm:text-4xl">Air Conditioner Cleaning &amp; Maintenance in {area ? area.name : "Sydney"}</h2>
         <p className="mt-4 max-w-2xl leading-relaxed text-[#6E6E73]">A clean air conditioner starts with regular filter care. Check and clean accessible filters according to your manufacturer's instructions, often every few weeks during heavy use. Professional split-system deep cleaning is useful when dust, odours or build-up remain, and routine servicing helps identify drainage and performance issues.</p>
-        <p className="mt-4 text-sm leading-relaxed text-[#6E6E73]">For coastal Sydney homes, inspect outdoor units for salt build-up and corrosion. Cleaning intervals depend on usage, pets, dust, humidity and your manufacturer's guidance.</p>
+        <p className="mt-4 text-sm leading-relaxed text-[#6E6E73]">{area ? "Cleaning intervals depend on usage, pets, dust, humidity and the manufacturer's guidance. Tell us the unit type and whether you notice odours, reduced airflow or leaks." : "For coastal Sydney homes, inspect outdoor units for salt build-up and corrosion. Cleaning intervals depend on usage, pets, dust, humidity and your manufacturer's guidance."}</p>
         <p className="mt-5 font-serif text-2xl text-[#1D1D1F]">Split-system deep clean — $220 per unit</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link to="/split-system-cleaning" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#1D1D1F] px-6 py-3 text-sm font-semibold text-white hover:bg-[#383838]">Explore split-system cleaning <ArrowUpRight className="h-4 w-4" /></Link>
@@ -231,13 +232,13 @@ const CleaningMaintenancePreview = () => {
   );
 };
 
-const BrandAndSmartSEO = () => (
+const BrandAndSmartSEO = ({ area }) => (
   <>
     <section className="bg-white py-16 sm:py-20" aria-labelledby="home-brands-title">
       <div className="sp-container">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8B754F]">Systems we install</p>
-        <h2 id="home-brands-title" className="mt-3 font-serif text-3xl text-[#1D1D1F] sm:text-4xl">Air Conditioning Brands We Install in Sydney</h2>
-        <p className="mt-4 max-w-3xl leading-relaxed text-[#6E6E73]">Explore split system and ducted air conditioning options for Sydney homes, from quiet bedroom cooling to multi-zone, whole-home comfort. Available features depend on the model and installation.</p>
+        <h2 id="home-brands-title" className="mt-3 font-serif text-3xl text-[#1D1D1F] sm:text-4xl">Air Conditioning Brands We Install in {area ? area.name : "Sydney"}</h2>
+        <p className="mt-4 max-w-3xl leading-relaxed text-[#6E6E73]">Explore split system and ducted air conditioning options for {area ? area.name : "Sydney"} homes, from quiet bedroom cooling to multi-zone, whole-home comfort. Available features depend on the model and installation.</p>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
             { name: "Daikin", description: "Compare Cora, Alira X and Zena split systems, plus ducted options for whole-home comfort.", split: "/split-systems/daikin", ducted: "/ducted/daikin-rinnai" },
@@ -292,10 +293,10 @@ const Philosophy = () => (
   </section>
 );
 
-const Services = () => (
+const Services = ({ area }) => (
   <section className="bg-[#F5F5F7] py-28 sm:py-36" data-testid="services-section">
     <div className="sp-container">
-      <SectionHeading overline="What We Do" title="Considered services, precisely delivered" />
+      <SectionHeading overline="What We Do" title={area ? `Air conditioning services in ${area.name}` : "Considered services, precisely delivered"} />
       <div className="mt-16 grid gap-8 md:grid-cols-2">
         {FEATURED_SERVICES.map((s, i) => (
           <Reveal key={s.slug} delay={(i % 2) * 0.1}>
@@ -388,15 +389,23 @@ const DeferredServiceMap = () => {
   </div>;
 };
 
-const ServiceAreas = () => (
+const ServiceAreas = ({ area }) => (
   <section className="bg-[#F5F5F7] py-28 pb-40 sm:py-36" data-testid="areas-section">
     <div className="sp-container">
       <SectionHeading
         overline="Service Areas"
-        title="Air Conditioning Across Western Sydney"
-        sub="Based in Bass Hill, Splits Pro proudly services homes across Western Sydney and surrounding suburbs. If your suburb isn't listed, contact us — we regularly travel outside our primary service areas."
+        title={area ? `Servicing ${area.name} and surrounding areas` : "Air Conditioning Across Western Sydney"}
+        sub={area ? `SplitsPro is based in Bass Hill and travels to ${area.name}${area.postcode ? ` NSW ${area.postcode}` : ""} for installations, cleaning and repairs. Contact us to discuss your property and appointment availability.` : "Based in Bass Hill, Splits Pro proudly services homes across Western Sydney and surrounding suburbs. If your suburb isn't listed, contact us — we regularly travel outside our primary service areas."}
       />
       <a className="mt-5 inline-block font-semibold underline" href="/split-systems/bass-hill-bankstown/">Split system installation in Bass Hill and Bankstown</a>
+      <div className="mt-4"><a className="font-semibold underline" href="/service-areas/">Browse all Western Sydney air conditioning service areas</a></div>
+      {area && area.postcode && (
+        <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          {westernSydneyAreas.filter(other => other.postcode === area.postcode && other.slug !== area.slug).map(other => (
+            <li key={other.slug}><a className="underline" href={`/air-conditioning/${other.slug}/`}>{other.name} air conditioning</a></li>
+          ))}
+        </ul>
+      )}
       <div className="mt-14">
         <DeferredServiceMap />
       </div>
@@ -443,13 +452,13 @@ const WORKMANSHIP_HOME_FAQS = [
   }
 ];
 
-const HomeFAQ = () => (
+const HomeFAQ = ({ area }) => (
   <section className="bg-white py-28 sm:py-36" data-testid="faq-section">
     <div className="sp-container grid gap-14 lg:grid-cols-[0.7fr_1.3fr]">
-      <SectionHeading overline="FAQ" title="Answers, before you ask" />
+      <SectionHeading overline="FAQ" title={area ? `Air conditioning questions in ${area.name}` : "Answers, before you ask"} />
       <Reveal delay={0.1}>
         <Accordion type="single" collapsible className="w-full">
-          {WORKMANSHIP_HOME_FAQS.map((f, i) => (
+          {(area ? [{ q: `Do you install air conditioning in ${area.name}?`, a: `Yes. SplitsPro is based in Bass Hill and services ${area.name}${area.postcode ? ` NSW ${area.postcode}` : ""}. Call 0414 698 435 to discuss a split system, ducted installation, cleaning or repair and confirm availability.` }, ...WORKMANSHIP_HOME_FAQS] : WORKMANSHIP_HOME_FAQS).map((f, i) => (
             <AccordionItem key={i} value={`item-${i}`} data-testid={`faq-item-${i}`} className="border-b border-[#E5E5EA]">
               <AccordionTrigger className="py-6 text-left font-serif text-xl font-normal text-[#1D1D1F] hover:no-underline">{f.q}</AccordionTrigger>
               <AccordionContent className="pb-6 text-base leading-relaxed text-[#6E6E73]">{f.a}</AccordionContent>
@@ -461,12 +470,30 @@ const HomeFAQ = () => (
   </section>
 );
 
-const Home = () => (
+const Home = ({ area }) => (
   <>
-    <Hero />
-    <TrustBanner />
-    <DuctedPricingCarousel />
-    <SplitPricingCarousel />
+    <Hero area={area} />
+    <TrustBanner area={area} />
+    <DuctedPricingCarousel area={area} />
+    <SplitPricingCarousel area={area} />
+    {area && (
+      <section className="bg-[#F5F5F7] py-12 sm:py-16" aria-labelledby="local-installation-heading">
+        <div className="sp-container">
+          <div className="rounded-2xl border border-[#E5E5EA] bg-white p-7 sm:p-10">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8B754F]">{area.name}{area.postcode ? ` · NSW ${area.postcode}` : ""}</p>
+            <h2 id="local-installation-heading" className="mt-3 font-serif text-3xl text-[#1D1D1F] sm:text-4xl">Planning air conditioning installation in {area.name}</h2>
+            <p className="mt-4 max-w-3xl leading-relaxed text-[#6E6E73]">{area.advice}</p>
+            <p className="mt-4 max-w-3xl leading-relaxed text-[#6E6E73]">We assess your room size, insulation, sun exposure, equipment access and installation requirements before confirming your written quote. Our installation workmanship is backed by our lifetime installation guarantee.</p>
+            <div className="mt-5 flex flex-wrap gap-4 text-sm font-semibold">
+              <a className="underline" href="/aircon-installation-guide/">Air conditioner sizing guide</a>
+              <a className="underline" href="/split-system-installation-sydney/">Split system installation prices</a>
+              <a className="underline" href="/ducted/">Ducted air conditioning</a>
+              <a className="underline" href="/installation-guarantee/">Lifetime installation guarantee</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    )}
     <SizingCalculatorCard />
     <section className="bg-white py-12 sm:py-16" aria-labelledby="home-guides-heading">
       <div className="sp-container">
@@ -483,18 +510,18 @@ const Home = () => (
         </ul>
       </div>
     </section>
-    <CleaningMaintenancePreview />
-    <BrandAndSmartSEO />
+    <CleaningMaintenancePreview area={area} />
+    <BrandAndSmartSEO area={area} />
     <Philosophy />
-    <Services />
+    <Services area={area} />
     <WhySplitsPro />
     <GalleryPreview />
     <Reviews />
     <Process />
-    <ServiceAreas />
-    <HomeFAQ />
+    <ServiceAreas area={area} />
+    <HomeFAQ area={area} />
     <CTASection />
-    <EnquirySection />
+    <EnquirySection area={area} />
   </>
 );
 
