@@ -16,7 +16,7 @@ const extraRanges = SPLIT_BRANDS.flatMap(brand => brand.ranges
   })));
 const allRanges = [...RINNAI_LOCAL_OFFER_RANGES, ...extraRanges];
 
-export default function SplitPricingCarousel() {
+export default function SplitPricingCarousel({ area } = {}) {
   const ranges = allRanges;
   const [brandIndex, setBrandIndex] = useState(0);
   const [index, setIndex] = useState(0);
@@ -40,7 +40,7 @@ export default function SplitPricingCarousel() {
   return (
     <section aria-labelledby="home-split-prices-heading" className="bg-white py-8 sm:py-12" data-testid="home-split-pricing">
       <div className="sp-container">
-        <h2 id="home-split-prices-heading" className="font-serif text-[28px] leading-[1.12] tracking-tight text-[#1D1D1F] sm:text-4xl">Split system air conditioner prices</h2>
+        <h2 id="home-split-prices-heading" className="font-serif text-[28px] leading-[1.12] tracking-tight text-[#1D1D1F] sm:text-4xl">Split system air conditioner prices{area ? ` in ${area.name}` : ""}</h2>
         <div className="mt-4 flex items-center gap-1.5">
           <button type="button" onClick={()=>scrollBrands(-1)} aria-label="Scroll to previous brands" className="flex h-10 w-8 shrink-0 items-center justify-center rounded-full border border-[#D8C6A8] text-[#956C35]"><ArrowLeft className="h-4 w-4"/></button>
           <div ref={brandStrip} className="flex min-w-0 flex-1 snap-x gap-2 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Swipe to choose split system brand or range">
