@@ -501,6 +501,8 @@ const Home = ({ area }) => (
         <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
             ["/ducted-vs-split-system/", "Compare ducted vs split system air conditioning"],
+            ["/aircon-installers-sydney/", "Choosing aircon installers in Sydney"],
+            ["/home-air-conditioning-unit-installation/", "Home air conditioning unit installation"],
             ["/ducted-air-conditioning-cost-sydney/", "Calculate ducted installation costs"],
             ["/split-system-installation-sydney/", "Compare installed split system prices"],
             ["/best-air-conditioning-brands/", "Compare air conditioning brands"],
