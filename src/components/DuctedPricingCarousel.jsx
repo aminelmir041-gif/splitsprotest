@@ -12,7 +12,7 @@ const brands = [
 // Omit disputed 25 kW labels until supplier confirms exact model/cooling capacity.
 const money = value => "$" + value.toLocaleString("en-AU");
 
-export default function DuctedPricingCarousel() {
+export default function DuctedPricingCarousel({ area } = {}) {
   const [selected, setSelected] = useState(0);
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -30,7 +30,7 @@ export default function DuctedPricingCarousel() {
   return (
     <section aria-label="Ducted air conditioning prices" className="bg-white py-8 sm:py-12" data-testid="ducted-pricing-carousel">
       <div className="sp-container">
-        <h2 className="font-serif text-[28px] leading-[1.12] tracking-tight text-[#1D1D1F] sm:text-4xl">Ducted air conditioning prices</h2>
+        <h2 className="font-serif text-[28px] leading-[1.12] tracking-tight text-[#1D1D1F] sm:text-4xl">Ducted air conditioning prices{area ? ` in ${area.name}` : ""}</h2>
         <div className="mt-4 grid grid-cols-[1fr_1.7fr_1fr] gap-1.5 sm:gap-3" aria-label="Select ducted brand">
           {brands.map((b,i) => <button key={b.name} type="button" aria-pressed={selected===i} onClick={() => choose(i)} className={`min-h-[44px] rounded-full border px-2 py-1.5 text-xs leading-tight font-medium transition-colors sm:text-sm ${selected===i ? "border-[#1D1D1F] bg-[#1D1D1F] text-white" : "border-[#D8C6A8] bg-white text-[#1D1D1F] hover:border-[#C8A46A]"}`}>{b.name}</button>)}
         </div>
