@@ -4,6 +4,7 @@ import Reveal from "../components/Reveal";
 import ServiceAreasMap from "../components/ServiceAreasMap";
 import { AREAS_REGIONS, PHONE, PHONE_TEL } from "../lib/data";
 import { regionalSplitPages } from "../lib/regionalSplitPages.mjs";
+import westernSydneyAreas from "../lib/western-sydney-areas.json";
 
 const ServiceAreas = () => (
   <>
@@ -22,6 +23,15 @@ const ServiceAreas = () => (
             <li><a href="/split-systems/bass-hill-bankstown/">Bass Hill and Bankstown</a></li>
             {Object.entries(regionalSplitPages).map(([slug, page]) => (
               <li key={slug}><a href={`/split-systems/${slug}/`}>{page.regionLabel}</a></li>
+            ))}
+          </ul>
+        </nav>
+        <nav aria-label="Western Sydney suburb installation pages" className="mt-10">
+          <h2 className="font-serif text-3xl text-[#1D1D1F]">Air conditioning by suburb in Western Sydney</h2>
+          <p className="mt-3 text-[#6E6E73]">Choose your suburb to compare installed split system and ducted prices, request a quote and find installation advice.</p>
+          <ul className="mt-5 grid grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-3 lg:grid-cols-4">
+            {westernSydneyAreas.map(area => (
+              <li key={area.slug}><a className="text-sm font-semibold underline underline-offset-4" href={`/air-conditioning/${area.slug}/`}>{area.name}{area.postcode && <span className="ml-1 font-normal text-[#6E6E73]">{area.postcode}</span>}</a></li>
             ))}
           </ul>
         </nav>
