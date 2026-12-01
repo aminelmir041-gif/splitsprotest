@@ -2,6 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const pages = require('../src/lib/search-pages.json');
+const westernSydneyAreas = require('../src/lib/western-sydney-areas.json');
 const { SPLIT_BRANDS, PRICING_DISCLAIMER } = require('../src/lib/data.js');
 const { regionalSplitPages } = require('../src/lib/regionalSplitPages.mjs');
 const origin = 'https://splitspro.com.au';
@@ -23,6 +24,7 @@ const primaryLinks = [
 ];
 const brandLinks = SPLIT_BRANDS.map(brand => ['/split-systems/' + brand.slug + '/', brand.brand + ' installed prices']);
 const regionLinks = Object.values(regionalSplitPages).map(page => [new URL(page.canonical).pathname, page.regionLabel]);
+const suburbLinks = westernSydneyAreas.map(area => ['/air-conditioning/' + area.slug + '/', area.name + (area.postcode ? ' NSW ' + area.postcode : '')]);
 const buyerLinks = [
   ['/split-systems/', 'Compare split system brands'],
   ['/aircon-installation-guide/', 'Check which size your room needs'],
@@ -54,7 +56,7 @@ for (const page of Object.values(regionalSplitPages)) {
   };
 }
 routePages['/split-systems/'] = { ...pages['/split-systems/'], links: [...brandLinks, ...primaryLinks] };
-routePages['/service-areas/'] = { ...pages['/service-areas/'], links: [...primaryLinks, ...regionLinks] };
+routePages['/service-areas/'] = { ...pages['/service-areas/'], links: [...primaryLinks, ...regionLinks, ...suburbLinks] };
 const rootElement = /<div\s+id=(?:"root"|'root'|root)\s*>\s*<\/div>/i;
 if (!rootElement.test(shell)) throw new Error('Expected the original React build before generating search routes');
 
