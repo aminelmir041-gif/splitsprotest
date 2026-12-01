@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, useParams, Navigate } from "react-router-dom";
 import { ReactLenis, useLenis } from "lenis/react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Helmet, HelmetProvider } from "react-helmet-async";
@@ -15,6 +15,7 @@ import CustomCursor from "@/components/CustomCursor";
 import { LOGO } from "@/lib/data";
 
 import searchPages from "@/lib/search-pages.json";
+import westernSydneyAreas from "@/lib/western-sydney-areas.json";
 import Home from "@/pages/Home";
 const About = lazy(() => import("@/pages/About"));
 const Workmanship = lazy(() => import("@/pages/Workmanship"));
@@ -59,6 +60,12 @@ const SplitInstallationPage = () => {
   return <a href={`/split-system-installation-sydney/${search}${hash}`}>Open split system installation prices</a>;
 };
 
+const SuburbHome = () => {
+  const { suburb } = useParams();
+  const area = westernSydneyAreas.find(item => item.slug === suburb);
+  return area ? <Home area={area} /> : <Navigate to="/service-areas/" replace />;
+};
+
 const AnimatedRoutes = () => {
   const location = useLocation();
   return (
@@ -73,6 +80,7 @@ const AnimatedRoutes = () => {
         <Suspense fallback={<div className="min-h-[50vh]" aria-busy="true" />}>
         <Routes location={location}>
           <Route path="/" element={<Home />} />
+          <Route path="/air-conditioning/:suburb" element={<SuburbHome />} />
           <Route path="/about" element={<About />} />
           <Route path="/our-approach" element={<iframe title="SplitsPro — Our Approach" src="/our-approach/index.html" style={{display:"block",width:"100%",height:"100vh",border:0}} />} />
           <Route path="/workmanship" element={<Workmanship />} />
@@ -121,7 +129,8 @@ const AnimatedRoutes = () => {
 const SiteShell = () => {
   const { pathname } = useLocation();
   const searchPath = pathname.replace(/\/$/, "") + "/";
-  const searchPage = searchPages[searchPath];
+  const area = westernSydneyAreas.find(item => searchPath === `/air-conditioning/${item.slug}/`);
+  const searchPage = area || searchPages[searchPath];
   const isDealsPage = pathname === "/aircon-deals" || pathname === "/aircon-deals/";
   return (
     <>
@@ -132,6 +141,8 @@ const SiteShell = () => {
           <meta property="og:title" content={searchPage.title} />
           <meta property="og:description" content={searchPage.description} />
           <link rel="canonical" href={`https://splitspro.com.au${searchPath}`} />
+          {area && <meta property="og:url" content={`https://splitspro.com.au${searchPath}`} />}
+          {area && <script type="application/ld+json">{JSON.stringify({ "@context": "https://schema.org", "@type": "Service", "@id": `https://splitspro.com.au${searchPath}#service`, name: `Air conditioning installation in ${area.name}`, serviceType: ["Split system installation", "Ducted air conditioning", "Air conditioning cleaning and repairs"], provider: { "@id": "https://splitspro.com.au/#business" }, areaServed: { "@type": "Place", name: area.name, address: { "@type": "PostalAddress", addressLocality: area.name, addressRegion: "NSW", addressCountry: "AU", ...(area.postcode ? { postalCode: area.postcode } : {}) } }, url: `https://splitspro.com.au${searchPath}` })}</script>}
         </Helmet>
       )}
       {isDealsPage ? (
