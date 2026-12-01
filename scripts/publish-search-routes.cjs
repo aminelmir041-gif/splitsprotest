@@ -115,3 +115,9 @@ function addDirectory(dir) {
   }
 }
 addDirectory(build);
+
+// Minify all standalone assets after publishing every route.
+require('./minify-static-assets.cjs').minifyStaticAssets(build).catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
