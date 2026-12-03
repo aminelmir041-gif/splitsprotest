@@ -1,4 +1,5 @@
 const fs = require('node:fs');
+const criticalCss = require('./critical-css.cjs');
 const path = require('node:path');
 const { minify } = require('html-minifier-terser');
 const root = path.resolve('build');
@@ -125,6 +126,18 @@ function clean(html,route){
   let {html,title}=clean(fs.readFileSync(file,'utf8'),route);
   try{html=await minify(html,{collapseWhitespace:false,removeComments:false,minifyCSS:true,minifyJS:true,keepClosingSlash:true});}catch(e){console.warn('Preserving original markup',route,e.message);}
   html=insertPrerender(html, route);
+  if(route==='/' && prerendered[route]){
+    // Paint the original hero immediately, while the complete cached stylesheet
+    // loads in parallel for the lower sections and interactive components.
+    html=html.replace(/<link\b[^>]*href=["']?(\/static\/css\/main\.[^"' >]+\.css)["']?[^>]*>/i,(tag,url)=>{
+      if(!/rel=["']?stylesheet/i.test(tag))return tag;
+      const css=fs.readFileSync(path.join(root,url),'utf8');
+      const critical=criticalCss(css,prerendered[route]);
+      if(critical.length>=css.length)return tag;
+      console.log('Inline critical stylesheet: '+critical.length+' bytes; full '+css.length+' bytes');
+      return '<style id="sp-critical-css">'+critical+'</style><link rel="preload" as="style" href="'+url+'" onload="this.onload=null;this.rel=\'stylesheet\'"><noscript>'+tag+'</noscript>';
+    });
+  }
   const head=html.match(/<head[^>]*>([\s\S]*?)<\/head>/i)?.[1]||'';
   const body=html.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1]||'';
   if(!body)continue;
