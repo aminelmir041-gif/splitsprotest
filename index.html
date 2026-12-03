@@ -145,7 +145,43 @@ async function sendEnquiry(e){
   var el=document.getElementById('home-service-map');
   if(!el || typeof L==='undefined') return;
   var map=L.map(el,{scrollWheelZoom:false,zoomControl:true}).setView([-33.91,150.96],9);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+  // Load the supported vector basemap only when the service map approaches the viewport.
+  function loadMapScript(src) {
+    return new Promise(function(resolve,reject){
+      var script=document.createElement('script');
+      script.src=src; script.onload=resolve; script.onerror=reject;
+      document.head.appendChild(script);
+    });
+  }
+  function initBasemap(){
+    var fallback=document.createElement('div');
+    fallback.setAttribute('role','status');
+    fallback.style.cssText='display:none;position:absolute;z-index:650;bottom:28px;left:50%;transform:translateX(-50%);width:max-content;max-width:85%;background:white;border-radius:8px;padding:10px 14px;text-align:center;font-size:13px;box-shadow:0 3px 15px #0002';
+    fallback.innerHTML='Map temporarily unavailable. <a style="text-decoration:underline" href="https://www.google.com/maps/search/?api=1&amp;query=Bass+Hill+NSW+Australia" target="_blank" rel="noopener noreferrer">View Bass Hill on Google Maps</a>';
+    el.appendChild(fallback);
+    var showFallback=function(){fallback.style.display='block';};
+    var timer=setTimeout(showFallback,20000);
+    var css=document.createElement('link');
+    css.rel='stylesheet'; css.href='https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/maplibre-gl.css';
+    document.head.appendChild(css);
+    loadMapScript('https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/maplibre-gl.js')
+      .then(function(){return loadMapScript('https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js');})
+      .then(function(){
+        var layer=window.MaplibreGLLeaflet.maplibreGL({
+          style:'https://tiles.openfreemap.org/styles/positron',
+          attributionControl:{customAttribution:'<a href="https://openfreemap.org/">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}
+        }).addTo(map);
+        layer.getMaplibreMap().once('load',function(){clearTimeout(timer);fallback.style.display='none';});
+      }).catch(function(){clearTimeout(timer);showFallback();});
+  }
+  if('IntersectionObserver' in window){
+    var observer=new IntersectionObserver(function(entries){
+      if(entries.some(function(entry){return entry.isIntersecting;})){
+        observer.disconnect(); initBasemap();
+      }
+    },{rootMargin:'400px'});
+    observer.observe(el);
+  }else{initBasemap();}
   var gold='#C8A46A';
   var homeServiceZones=[
     ['South Western Sydney',[-33.900,150.985],17000],
