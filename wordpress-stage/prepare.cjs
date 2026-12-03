@@ -78,7 +78,11 @@ function clean(html,route){
   });
   // Fetch the responsive hero as early as the HTML, rather than waiting for React.
   if(route==='/'||areas[route]){
-    html=html.replace(/<\/head>/i,'<link rel="preload" as="image" href="/images/home-hero-900.webp" imagesrcset="/images/home-hero-900.webp 900w, /images/home-hero-1600.webp 1600w" imagesizes="100vw" fetchpriority="high"></head>');
+    // Use only the selected responsive asset and discover it before CSS and JS.
+    html=html.replace(/<link\b[^>]*rel=["']?preload["']?[^>]*home-hero[^>]*>/gi,'');
+    html=html.replace(/<head>/i,'<head><link rel="preload" as="image" href="/images/home-hero-mobile.webp" media="(max-width: 480px)" fetchpriority="high"><link rel="preload" as="image" href="/images/home-hero-900.webp" imagesrcset="/images/home-hero-900.webp 900w, /images/home-hero-1600.webp 1600w" imagesizes="100vw" media="(min-width: 481px)" fetchpriority="high">');
+    const directoryCSS=fs.readFileSync(path.join(root,'local-directory.css'),'utf8');
+    html=html.replace(/<link\b[^>]*href=["']?\/local-directory\.css["']?[^>]*>/gi,()=>'<style>'+directoryCSS+'</style>');
   }
   // All font files are served locally by the frontend build.
   if(/id=["']root["']/.test(html))html=html.replace(/<link\b[^>]*href=["']https:\/\/fonts\.(?:googleapis|gstatic)\.com[^"']*["'][^>]*>/gi,'');

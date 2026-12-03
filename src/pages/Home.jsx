@@ -53,7 +53,7 @@ const Hero = ({ area }) => {
   return (
     <section ref={ref} onMouseMove={onMove} data-testid="hero" className={area ? "relative h-screen min-h-[900px] overflow-hidden sm:min-h-[780px] lg:min-h-[680px]" : "relative h-screen min-h-[680px] overflow-hidden"}>
       <motion.div className="absolute inset-0 -z-10" style={{ scale: zoom, x: imgX, y: imgY }}>
-        <img src="/images/home-hero-1600.webp" srcSet="/images/home-hero-900.webp 900w, /images/home-hero-1600.webp 1600w" sizes="100vw" fetchPriority="high" loading="eager" decoding="async" width={1600} height={854} alt="Premium modern Australian living room with wall-mounted split system air conditioning" className="h-full w-full scale-110 object-cover" />
+        <picture className="block h-full w-full"><source media="(max-width: 480px)" srcSet="/images/home-hero-mobile.webp" /><img src="/images/home-hero-1600.webp" srcSet="/images/home-hero-900.webp 900w, /images/home-hero-1600.webp 1600w" sizes="100vw" fetchPriority="high" loading="eager" decoding="async" width={1600} height={854} alt="Premium modern Australian living room with wall-mounted split system air conditioning" className="h-full w-full scale-110 object-cover" /></picture>
         <div className="absolute inset-0 hero-overlay-lr" />
         <div className="absolute inset-0 hero-overlay-base" />
       </motion.div>
