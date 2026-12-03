@@ -6,7 +6,7 @@ RUN CI=false PUBLIC_URL=/ npm run build
 RUN mkdir -p build/workmanship && cp workmanship/splitspro-installation-certificate.png build/workmanship/ && cp -R workmanship/photo-gallery build/workmanship/photo-gallery && cp -R aircon-quote-guide build/aircon-quote-guide && cp -R aircon-installation-guide build/aircon-installation-guide && cp build/index.html build/404.html && mkdir -p build/aircon-deals build/ducted build/split-systems/rinnai-local-offer build/deals && cp build/index.html build/aircon-deals/index.html && cp build/index.html build/ducted/index.html && cp build/index.html build/split-systems/rinnai-local-offer/index.html && cp build/index.html build/deals/index.html && node scripts/publish-search-routes.cjs
 RUN node wordpress-stage/prepare.cjs
 FROM wordpress:php8.3-apache
-RUN apt-get update && apt-get install -y --no-install-recommends curl unzip libsqlite3-dev && docker-php-ext-install pdo_sqlite && rm -rf /var/lib/apt/lists/* && a2enmod rewrite headers
+RUN apt-get update && apt-get install -y --no-install-recommends curl unzip libsqlite3-dev && docker-php-ext-install pdo_sqlite && rm -rf /var/lib/apt/lists/* && a2enmod rewrite headers expires deflate brotli
 RUN curl -fsSL https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -o /usr/local/bin/wp && chmod +x /usr/local/bin/wp
 RUN curl -fsSL https://downloads.wordpress.org/plugin/sqlite-database-integration.latest-stable.zip -o /tmp/sqlite.zip && unzip -q /tmp/sqlite.zip -d /usr/src/wordpress/wp-content/plugins && rm /tmp/sqlite.zip
 COPY --from=frontend /src/build /opt/splitspro/build

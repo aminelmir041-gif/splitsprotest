@@ -31,10 +31,26 @@ if ! wp core is-installed --allow-root; then
 fi
 cat > .htaccess <<'HTACCESS'
 <IfModule mod_headers.c>
+# Static assets have stable names or content hashes. Never cache admin or HTML.
+<FilesMatch "\.(?:woff2?|webp|avif|png|jpe?g|gif|svg|ico)$">
+Header set Cache-Control "public, max-age=604800"
+</FilesMatch>
+<FilesMatch "\.[0-9a-f]{8,}\.(?:js|css|woff2?|webp|png)$">
+Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+<FilesMatch "\.(?:js|css)$">
+Header set Cache-Control "public, max-age=86400"
+</FilesMatch>
 Header always set X-Robots-Tag "noindex, nofollow"
 Header always set Strict-Transport-Security "max-age=31536000"
 Header always set Referrer-Policy "no-referrer"
 Header always set Content-Security-Policy "connect-src 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; object-src 'none'; frame-ancestors 'self'"
+</IfModule>
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript application/json image/svg+xml
+</IfModule>
+<IfModule mod_brotli.c>
+AddOutputFilterByType BROTLI_COMPRESS text/html text/css text/plain application/javascript application/json image/svg+xml
 </IfModule>
 <IfModule mod_rewrite.c>
 RewriteEngine On

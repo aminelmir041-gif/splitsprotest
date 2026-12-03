@@ -59,6 +59,12 @@ function clean(html,route){
     if(label.length>4&&!/^(here|more|read more|learn more|click here)$/i.test(label))return m;
     return '<a'+attrs.replace(/\saria-label=["'][^"']*["']/gi,'')+' aria-label="View SplitsPro workmanship and installation standards">'+(label? 'View workmanship and installation standards':body)+'</a>';
   });
+  // Fetch the responsive hero as early as the HTML, rather than waiting for React.
+  if(route==='/'||areas[route]){
+    html=html.replace(/<\/head>/i,'<link rel="preload" as="image" href="/images/home-hero-900.webp" imagesrcset="/images/home-hero-900.webp 900w, /images/home-hero-1600.webp 1600w" imagesizes="100vw" fetchpriority="high"></head>');
+  }
+  // All font files are served locally by the frontend build.
+  if(/id=["']root["']/.test(html))html=html.replace(/<link\b[^>]*href=["']https:\/\/fonts\.(?:googleapis|gstatic)\.com[^"']*["'][^>]*>/gi,'');
   // Keep the preview from sending analytics to the production property.
   html=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,tag=>{
     return /googletagmanager|google-analytics|connect\.facebook\.net|posthog\.init|site-analytics\.js|analytics-config\.js|emergent-main\.js/.test(tag)?'':tag;
