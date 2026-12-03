@@ -422,3 +422,11 @@ img {
   [data-testid="hero"] > svg { display: none; }
   [data-testid="hero"] img { transform: none !important; }
 }
+
+/* Avoid drawing far-offscreen sections before the visitor reaches them. */
+@supports (content-visibility: auto) {
+  main > div > section:nth-of-type(n+4) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 680px;
+  }
+}

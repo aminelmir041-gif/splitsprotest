@@ -35,11 +35,11 @@ cat > .htaccess <<'HTACCESS'
 <FilesMatch "\.(?:woff2?|webp|avif|png|jpe?g|gif|svg|ico)$">
 Header set Cache-Control "public, max-age=604800"
 </FilesMatch>
-<FilesMatch "\.[0-9a-f]{8,}\.(?:js|css|woff2?|webp|png)$">
-Header set Cache-Control "public, max-age=31536000, immutable"
-</FilesMatch>
 <FilesMatch "\.(?:js|css)$">
 Header set Cache-Control "public, max-age=86400"
+</FilesMatch>
+<FilesMatch "\.[0-9a-f]{8,}\.(?:js|css|woff2?|webp|png)$">
+Header set Cache-Control "public, max-age=31536000, immutable"
 </FilesMatch>
 Header always set X-Robots-Tag "noindex, nofollow"
 Header always set Strict-Transport-Security "max-age=31536000"

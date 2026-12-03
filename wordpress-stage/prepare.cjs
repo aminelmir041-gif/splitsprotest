@@ -4,6 +4,23 @@ const { minify } = require('html-minifier-terser');
 const root = path.resolve('build');
 const home = fs.readFileSync(path.join(root,'index.html'),'utf8');
 const host = 'https://splitspro.com.au';
+const prerendered = require('./prerendered.json');
+function insertPrerender(html, route) {
+  if (!prerendered[route]) return html;
+  const root = /<div\s+id=(?:"root"|'root'|root)\s*>/i.exec(html);
+  if (!root) throw new Error('React mount missing: '+route);
+  const tags=/<\/?div\b[^>]*>/gi;
+  tags.lastIndex=root.index+root[0].length;
+  let depth=1, m;
+  while((m=tags.exec(html))){depth+=m[0].startsWith('</')?-1:1;if(depth===0)break;}
+  if (!m) throw new Error('Unclosed React mount: '+route);
+  const serverMarkup=prerendered[route];
+  const start=serverMarkup.indexOf('<div class="App">');
+  if(start<0)throw new Error('SSR app markup missing: '+route);
+  // React 19 hoists document metadata and image hints before the App; the
+  // existing route-specific WordPress head already contains that metadata.
+  return html.slice(0,root.index)+'<div id="root" data-sp-prerendered="true">'+serverMarkup.slice(start)+'</div>'+html.slice(tags.lastIndex);
+}
 const staging = 'https://splitspro-wordpress-preview.onrender.com';
 const routeMeta = require('../src/lib/search-pages.json');
 const suburbs = require('../src/lib/western-sydney-areas.json');
@@ -103,6 +120,7 @@ function clean(html,route){
   const route='/'+path.relative(root,file).replace(/index\.html$/,'');
   let {html,title}=clean(fs.readFileSync(file,'utf8'),route);
   try{html=await minify(html,{collapseWhitespace:false,removeComments:false,minifyCSS:true,minifyJS:true,keepClosingSlash:true});}catch(e){console.warn('Preserving original markup',route,e.message);}
+  html=insertPrerender(html, route);
   const head=html.match(/<head[^>]*>([\s\S]*?)<\/head>/i)?.[1]||'';
   const body=html.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1]||'';
   if(!body)continue;

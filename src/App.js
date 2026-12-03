@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route, useLocation, useParams, Navigate } from "react-router-dom";
+import { BrowserRouter, MemoryRouter, Routes, Route, useLocation, useParams, Navigate } from "react-router-dom";
 import { ReactLenis, useLenis } from "lenis/react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Helmet, HelmetProvider } from "react-helmet-async";
@@ -69,7 +69,7 @@ const SuburbHome = () => {
 const AnimatedRoutes = () => {
   const location = useLocation();
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence mode="wait" initial={false}>
       <motion.div
         key={location.pathname}
         initial={location.pathname === "/" ? false : { opacity: 0 }}
@@ -164,8 +164,10 @@ const SiteShell = () => {
   );
 };
 
-function App() {
-  const basename = window.location.hostname.endsWith("github.io") ? "/splitsprotest" : "/";
+function App({ staticPath } = {}) {
+  const basename = typeof window !== "undefined" && window.location.hostname.endsWith("github.io") ? "/splitsprotest" : "/";
+  const Router = staticPath ? MemoryRouter : BrowserRouter;
+  const routerProps = staticPath ? { initialEntries: [staticPath] } : { basename };
 
   useEffect(() => {
     const handleImageError = (event) => {
@@ -190,11 +192,11 @@ function App() {
       <div className="App">
         <CustomCursor />
         <ReactLenis root options={{ lerp: 0.08, smoothWheel: true }}>
-          <BrowserRouter basename={basename}>
+          <Router {...routerProps}>
             <ScrollToTop />
             <AnalyticsTracking />
             <SiteShell />
-          </BrowserRouter>
+          </Router>
         </ReactLenis>
       </div>
     </HelmetProvider>

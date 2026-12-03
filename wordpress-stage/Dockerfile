@@ -1,10 +1,10 @@
 FROM node:22-bookworm AS frontend
 WORKDIR /src
 COPY . .
-RUN npm install --legacy-peer-deps --no-audit --no-fund && npm install --no-save --legacy-peer-deps ajv@8.17.1 ajv-keywords@5.1.0
+RUN npm install --legacy-peer-deps --no-audit --no-fund && npm install --no-save --legacy-peer-deps ajv@8.17.1 ajv-keywords@5.1.0 esbuild@0.25.12
 RUN CI=false PUBLIC_URL=/ npm run build
 RUN mkdir -p build/workmanship && cp workmanship/splitspro-installation-certificate.png build/workmanship/ && cp -R workmanship/photo-gallery build/workmanship/photo-gallery && cp -R aircon-quote-guide build/aircon-quote-guide && cp -R aircon-installation-guide build/aircon-installation-guide && cp build/index.html build/404.html && mkdir -p build/aircon-deals build/ducted build/split-systems/rinnai-local-offer build/deals && cp build/index.html build/aircon-deals/index.html && cp build/index.html build/ducted/index.html && cp build/index.html build/split-systems/rinnai-local-offer/index.html && cp build/index.html build/deals/index.html && node scripts/publish-search-routes.cjs
-RUN node wordpress-stage/prepare.cjs
+RUN NODE_ENV=production node wordpress-stage/prerender.cjs && node wordpress-stage/prepare.cjs
 FROM wordpress:php8.3-apache
 RUN apt-get update && apt-get install -y --no-install-recommends curl unzip libsqlite3-dev && docker-php-ext-install pdo_sqlite && rm -rf /var/lib/apt/lists/* && a2enmod rewrite headers expires deflate brotli
 RUN curl -fsSL https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -o /usr/local/bin/wp && chmod +x /usr/local/bin/wp

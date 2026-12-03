@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 
 // Google Analytics measurement ID belongs to SplitsPro and is public.
 // A GitHub Actions variable may override this project default; no customer details are used.
-const publicConfig = window.SPLITSPRO_ANALYTICS_CONFIG || {};
+const publicConfig = typeof window === "undefined" ? {} : (window.SPLITSPRO_ANALYTICS_CONFIG || {});
 const gaId = (process.env.REACT_APP_GA4_MEASUREMENT_ID || publicConfig.ga4MeasurementId || "G-4QG9BF6FT0").trim();
 const clarityId = (process.env.REACT_APP_CLARITY_PROJECT_ID || publicConfig.clarityProjectId || "").trim();
 const validGa = /^G-[A-Z0-9]+$/i.test(gaId);
