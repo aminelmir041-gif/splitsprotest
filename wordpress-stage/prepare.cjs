@@ -87,6 +87,12 @@ function clean(html,route){
 }
 (async()=>{
  const entries=[];
+ // Production React bundles are already minified; compress remaining shared static assets.
+ for (const file of ["installed-prices.js","ducted/packages.js","local-directory.css"]) {
+  const p=path.join(root,file);if(!fs.existsSync(p))continue;
+  const input=fs.readFileSync(p,"utf8");const tag=file.endsWith(".js")?"script":"style";
+  try{const out=await minify("<"+tag+">"+input+"</"+tag+">",{minifyJS:true,minifyCSS:true});const code=out.slice(tag.length+2,-tag.length-3);if(code.length>0&&code.length<input.length)fs.writeFileSync(p,code);}catch(e){console.warn("Preserving asset",file,e.message);}
+ }
  for(const file of files.sort()){
   const route='/'+path.relative(root,file).replace(/index\.html$/,'');
   let {html,title}=clean(fs.readFileSync(file,'utf8'),route);
