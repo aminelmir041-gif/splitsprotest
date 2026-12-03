@@ -40,6 +40,7 @@ Header always set Content-Security-Policy "connect-src 'self'; form-action 'self
 RewriteEngine On
 RewriteBase /
 RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_URI} !^/wp-admin(?:/|$)
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule . /index.php [L]
 </IfModule>
