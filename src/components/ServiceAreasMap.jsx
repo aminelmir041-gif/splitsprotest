@@ -1,72 +1,18 @@
 import { Link } from "react-router-dom";
-import { MapContainer, Circle, CircleMarker, Tooltip, useMap } from "react-leaflet";
-import { useEffect, useState } from "react";
+import { MapContainer, ImageOverlay, Circle, CircleMarker, Tooltip } from "react-leaflet";
 import { motion } from "framer-motion";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import "leaflet/dist/leaflet.css";
 
 const GOLD = "#C8A46A";
 const BLACK = "#0B0B0B";
+// Locally rendered Web Mercator basemap; no live tile requests or WebGL needed.
+const MAP_BOUNDS = [[-35.4606699514953, 149.0625], [-33.137551192346145, 153.28125]];
 const BASE = { name: "Bass Hill", pos: [-33.9018, 150.9905] };
 const SERVICE_AREA = {
   name: "Sydney Metropolitan Service Area",
   center: [-33.91, 150.99],
   radius: 48000,
-};
-
-// OpenFreeMap provides a public vector basemap for websites, without relying on
-// the volunteer OpenStreetMap raster tile servers. Load it only with the map.
-const VectorBasemap = () => {
-  const map = useMap();
-  const [status, setStatus] = useState("loading");
-
-  useEffect(() => {
-    let cancelled = false;
-    let layer;
-    let gl;
-    const timeout = window.setTimeout(() => {
-      if (!cancelled) setStatus("failed");
-    }, 20000);
-
-    Promise.all([
-      import("@maplibre/maplibre-gl-leaflet"),
-      import("maplibre-gl/dist/maplibre-gl.css"),
-    ]).then(([{ maplibreGL }]) => {
-      if (cancelled) return;
-      layer = maplibreGL({
-        style: "https://tiles.openfreemap.org/styles/positron",
-        attributionControl: {
-          customAttribution: '<a href="https://openfreemap.org/">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-        },
-      });
-      layer.addTo(map);
-      gl = layer.getMaplibreMap();
-      gl.once("load", () => {
-        window.clearTimeout(timeout);
-        if (!cancelled) setStatus("ready");
-      });
-    }).catch(() => {
-      window.clearTimeout(timeout);
-      if (!cancelled) setStatus("failed");
-    });
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timeout);
-      if (layer && gl && map.hasLayer(layer)) map.removeLayer(layer);
-    };
-  }, [map]);
-
-  return status === "failed" ? (
-    <div
-      role="status"
-      style={{ position: "absolute", zIndex: 650, left: "50%", bottom: 28, transform: "translateX(-50%)", width: "max-content", maxWidth: "85%" }}
-      className="rounded-lg bg-white px-4 py-3 text-center text-sm shadow-lg"
-    >
-      The map is temporarily unavailable.{" "}
-      <a className="underline" href="https://www.google.com/maps/search/?api=1&query=Bass+Hill+NSW+Australia" target="_blank" rel="noopener noreferrer">View Bass Hill on Google Maps</a>
-    </div>
-  ) : null;
 };
 
 export const ServiceAreasMap = () => (
@@ -81,12 +27,22 @@ export const ServiceAreasMap = () => (
       <MapContainer
         center={[-33.91, 150.99]}
         zoom={9}
+        minZoom={9}
+        maxZoom={11}
+        maxBounds={MAP_BOUNDS}
+        maxBoundsViscosity={1}
         scrollWheelZoom={false}
         className="h-[390px] w-full sm:h-[460px] md:h-[540px]"
         data-testid="service-map"
         style={{ background: "#F0EBE1" }}
       >
-        <VectorBasemap />
+        <ImageOverlay
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> &middot; <a href="https://openfreemap.org/">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/">OpenMapTiles</a>'
+          url={`${process.env.PUBLIC_URL || ""}/service-area-map.svg`}
+          bounds={MAP_BOUNDS}
+          alt="Map of Sydney and surrounding suburbs"
+          zIndex={1}
+        />
 
         <Circle
           center={SERVICE_AREA.center}
