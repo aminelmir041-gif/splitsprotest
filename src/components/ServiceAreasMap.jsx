@@ -1,11 +1,13 @@
 import { Link } from "react-router-dom";
-import { MapContainer, TileLayer, Circle, CircleMarker, Tooltip } from "react-leaflet";
+import { MapContainer, ImageOverlay, Circle, CircleMarker, Tooltip } from "react-leaflet";
 import { motion } from "framer-motion";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import "leaflet/dist/leaflet.css";
 
 const GOLD = "#C8A46A";
 const BLACK = "#0B0B0B";
+// Locally rendered Web Mercator basemap; no live tile requests or WebGL needed.
+const MAP_BOUNDS = [[-35.4606699514953, 149.0625], [-33.137551192346145, 153.28125]];
 const BASE = { name: "Bass Hill", pos: [-33.9018, 150.9905] };
 const SERVICE_AREA = {
   name: "Sydney Metropolitan Service Area",
@@ -25,14 +27,21 @@ export const ServiceAreasMap = () => (
       <MapContainer
         center={[-33.91, 150.99]}
         zoom={9}
+        minZoom={9}
+        maxZoom={11}
+        maxBounds={MAP_BOUNDS}
+        maxBoundsViscosity={1}
         scrollWheelZoom={false}
         className="h-[390px] w-full sm:h-[460px] md:h-[540px]"
         data-testid="service-map"
         style={{ background: "#F0EBE1" }}
       >
-        <TileLayer
-          attribution='&copy; OpenStreetMap contributors'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        <ImageOverlay
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> &middot; <a href="https://openfreemap.org/">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/">OpenMapTiles</a>'
+          url={`${process.env.PUBLIC_URL || ""}/service-area-map.svg`}
+          bounds={MAP_BOUNDS}
+          alt="Map of Sydney and surrounding suburbs"
+          zIndex={1}
         />
 
         <Circle
