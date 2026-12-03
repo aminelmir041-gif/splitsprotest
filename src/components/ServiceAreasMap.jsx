@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { MapContainer, TileLayer, Circle, CircleMarker, Tooltip } from "react-leaflet";
+import { MapContainer, Circle, CircleMarker, Tooltip, useMap } from "react-leaflet";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import "leaflet/dist/leaflet.css";
@@ -11,6 +12,61 @@ const SERVICE_AREA = {
   name: "Sydney Metropolitan Service Area",
   center: [-33.91, 150.99],
   radius: 48000,
+};
+
+// OpenFreeMap provides a public vector basemap for websites, without relying on
+// the volunteer OpenStreetMap raster tile servers. Load it only with the map.
+const VectorBasemap = () => {
+  const map = useMap();
+  const [status, setStatus] = useState("loading");
+
+  useEffect(() => {
+    let cancelled = false;
+    let layer;
+    let gl;
+    const timeout = window.setTimeout(() => {
+      if (!cancelled) setStatus("failed");
+    }, 20000);
+
+    Promise.all([
+      import("@maplibre/maplibre-gl-leaflet"),
+      import("maplibre-gl/dist/maplibre-gl.css"),
+    ]).then(([{ maplibreGL }]) => {
+      if (cancelled) return;
+      layer = maplibreGL({
+        style: "https://tiles.openfreemap.org/styles/positron",
+        attributionControl: {
+          customAttribution: '<a href="https://openfreemap.org/">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        },
+      });
+      layer.addTo(map);
+      gl = layer.getMaplibreMap();
+      gl.once("load", () => {
+        window.clearTimeout(timeout);
+        if (!cancelled) setStatus("ready");
+      });
+    }).catch(() => {
+      window.clearTimeout(timeout);
+      if (!cancelled) setStatus("failed");
+    });
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeout);
+      if (layer && gl && map.hasLayer(layer)) map.removeLayer(layer);
+    };
+  }, [map]);
+
+  return status === "failed" ? (
+    <div
+      role="status"
+      style={{ position: "absolute", zIndex: 650, left: "50%", bottom: 28, transform: "translateX(-50%)", width: "max-content", maxWidth: "85%" }}
+      className="rounded-lg bg-white px-4 py-3 text-center text-sm shadow-lg"
+    >
+      The map is temporarily unavailable.{" "}
+      <a className="underline" href="https://www.google.com/maps/search/?api=1&query=Bass+Hill+NSW+Australia" target="_blank" rel="noopener noreferrer">View Bass Hill on Google Maps</a>
+    </div>
+  ) : null;
 };
 
 export const ServiceAreasMap = () => (
@@ -30,10 +86,7 @@ export const ServiceAreasMap = () => (
         data-testid="service-map"
         style={{ background: "#F0EBE1" }}
       >
-        <TileLayer
-          attribution='&copy; OpenStreetMap contributors'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
+        <VectorBasemap />
 
         <Circle
           center={SERVICE_AREA.center}
