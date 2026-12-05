@@ -136,6 +136,15 @@ const PRICING = {
   },
 };
 
+// The later November standard-package list supersedes the legacy price matrix for these three brands.
+const REVISED_STANDARD = {"daikin":[["10",9910],["12.5",10810],["14",11610],["16",12310],["20",12910]],"rinnai":[["9",8660],["11",9020],["13",9470],["15",9760],["18",10780],["20",12180]],"mhi":[["10",9030],["12.1",9720],["14",11580],["16",12260]]};
+for (const [brand, models] of Object.entries(REVISED_STANDARD)) {
+  for (const packageId of Object.keys(PRICING)) {
+    const sizes = packageId === "essential" && brand === "daikin" ? [["7.1",null]] : models;
+    PRICING[packageId][brand] = sizes.map(([kw, amount]) => ({ kw: kw + "kW", price: packageId === "comfort" ? "$" + amount.toLocaleString("en-AU") : "Price on request" }));
+  }
+}
+
 const INCLUDED = [
   "Ducted indoor unit",
   "Outdoor unit",
@@ -157,8 +166,8 @@ const DuctedPricingSelector = () => {
   const [quoteSelection, setQuoteSelection] = useState(null);
 
   const selectedPackage = useMemo(
-    () => PACKAGES.find((item) => item.id === packageId) || PACKAGES[1],
-    [packageId]
+    () => { const p = PACKAGES.find((item) => item.id === packageId) || PACKAGES[1]; return packageId === "comfort" && REVISED_STANDARD[brandId] ? {...p, outlets: 6} : p; },
+    [packageId, brandId]
   );
   const selectedBrand = useMemo(
     () => BRANDS.find((item) => item.id === brandId) || BRANDS[0],
@@ -260,7 +269,7 @@ const DuctedPricingSelector = () => {
                     <span className="font-serif text-3xl font-medium text-[#1D1D1F]">{item.zones} Zones</span>
                     {selected && <Check className="mb-1 h-5 w-5 text-[#C8A46A]" strokeWidth={2.2} />}
                   </div>
-                  <p className="mt-1 text-sm font-semibold text-[#3A3A3C]">Up to {item.outlets} outlets</p>
+                  <p className="mt-1 text-sm font-semibold text-[#3A3A3C]">Up to {item.id === "comfort" && REVISED_STANDARD[brandId] ? 6 : item.outlets} outlets</p>
                   <p className="mt-3 max-w-sm text-xs leading-relaxed text-[#6E6E73]">{item.description}</p>
                 </button>
               );
@@ -356,7 +365,7 @@ const DuctedPricingSelector = () => {
           </details>
 
           <p className="mt-4 text-[11px] leading-relaxed text-[#7A7A7E]">
-            Prices are indicative for standard installations with suitable access. Daikin 6-zone packages require an individual quote until all additional controller, outlet, material and labour costs are confirmed. Final system sizing and installation requirements are confirmed before installation.
+            Prices are indicative for standard installations with suitable access. The revised Daikin, Rinnai and Mitsubishi Heavy standard package includes GST, 4 zones, up to 6 outlets and 45 m of ductwork; other configurations require an individual quote. Rinnai capacities are nominal model sizes (15 kW = 14 kW rated cooling; 18 kW = 17 kW rated cooling). Daikin prices remain indicative pending final cost confirmation. Final sizing and installation requirements are confirmed before installation.
           </p>
 
           <div id="ducted-book-installation" className="scroll-mt-24 pt-10 sm:pt-14" data-testid="ducted-book-installation">
