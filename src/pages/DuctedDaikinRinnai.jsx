@@ -2,64 +2,246 @@ import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { ArrowRight, BadgeCheck, Check, Phone, ShieldCheck, Star, Wind, Wrench } from "lucide-react";
 import QuoteForm from "../components/QuoteForm";
-import { daikinInstalledPrice } from "../lib/ductedDaikinPricing";
 import { GOOGLE_RATING, IMAGES, PHONE, PHONE_TEL } from "../lib/data";
 
-// Separate Daikin / Rinnai retail page. The original /ducted pricing selector stays unchanged.
-// Daikin advertised prices are derived from recorded unit, labour and materials costs
-// for 30% target gross margin. Six-zone pricing remains on request until fully costed.
-// Rinnai prices are preserved from the previous publicly listed ducted packages and require re-costing.
+// Latest standard single-storey pricing, 4 zones and up to 6 outlets.
 const PACKAGES = [
   { id: "essential", name: "Essential", zones: 2, outlets: 6, description: "Straightforward zoning for smaller homes." },
-  { id: "comfort", name: "Comfort", zones: 4, outlets: 8, description: "Flexible room-by-room comfort.", popular: true },
+  { id: "comfort", name: "Comfort", zones: 4, outlets: 6, description: "Flexible room-by-room comfort.", popular: true },
   { id: "premium", name: "Premium", zones: 6, outlets: 10, description: "More control for larger homes." },
 ];
 
+const BRAND_NAMES = { daikin: "Daikin", rinnai: "Rinnai", mhi: "Mitsubishi Heavy Industries" };
 const PRICE_LIST = {
-  daikin: {
-    essential: [
-      { size: "7.1 kW", amount: daikinInstalledPrice("7.1", "essential") },
+  "daikin": {
+    "essential": [
+      {
+        "size": "7.1 kW",
+        "amount": null,
+        "note": "Custom quote for two-zone installation"
+      }
     ],
-    comfort: [
-      { size: "8.5 kW", amount: daikinInstalledPrice("8.5", "comfort") },
-      { size: "10 kW", amount: daikinInstalledPrice("10", "comfort") },
-      { size: "12.5 kW", amount: daikinInstalledPrice("12.5", "comfort") },
-      { size: "14 kW", amount: daikinInstalledPrice("14", "comfort") },
-      { size: "16 kW", amount: daikinInstalledPrice("16", "comfort") },
-      { size: "18 kW", amount: null, note: "Awaiting supplier equipment price" },
-      { size: "20 kW", amount: daikinInstalledPrice("20", "comfort"), note: "Requires individual design, airflow, power-supply and labour confirmation" },
-      { size: "25 kW", amount: daikinInstalledPrice("25", "comfort"), note: "Requires individual design, airflow, power-supply and labour confirmation" },
+    "comfort": [
+      {
+        "size": "10 kW",
+        "amount": 9910,
+        "note": "Indicative price pending final supplier and installation confirmation"
+      },
+      {
+        "size": "12.5 kW",
+        "amount": 10810,
+        "note": "Indicative price pending final supplier and installation confirmation"
+      },
+      {
+        "size": "14 kW",
+        "amount": 11610,
+        "note": "Indicative price pending final supplier and installation confirmation"
+      },
+      {
+        "size": "16 kW",
+        "amount": 12310,
+        "note": "Indicative price pending final supplier and installation confirmation"
+      },
+      {
+        "size": "20 kW",
+        "amount": 12910,
+        "note": "Indicative price pending final supplier and installation confirmation"
+      }
     ],
-    premium: [
-      { size: "10 kW", amount: null, note: "Six-zone controller, additional outlets, materials and labour require a tailored quote" },
-      { size: "12.5 kW", amount: null, note: "Six-zone controller, additional outlets, materials and labour require a tailored quote" },
-      { size: "14 kW", amount: null, note: "Six-zone controller, additional outlets, materials and labour require a tailored quote" },
-      { size: "16 kW", amount: null, note: "Six-zone controller, additional outlets, materials and labour require a tailored quote" },
-      { size: "18 kW", amount: null, note: "Awaiting supplier equipment price" },
-      { size: "20 kW", amount: null, note: "Six-zone controller, additional outlets, materials and labour require a tailored quote" },
-      { size: "25 kW", amount: null, note: "Six-zone controller, additional outlets, materials and labour require a tailored quote" },
-    ],
+    "premium": [
+      {
+        "size": "10 kW",
+        "amount": null,
+        "note": "Custom quote for six-zone installation"
+      },
+      {
+        "size": "12.5 kW",
+        "amount": null,
+        "note": "Custom quote for six-zone installation"
+      },
+      {
+        "size": "14 kW",
+        "amount": null,
+        "note": "Custom quote for six-zone installation"
+      },
+      {
+        "size": "16 kW",
+        "amount": null,
+        "note": "Custom quote for six-zone installation"
+      },
+      {
+        "size": "20 kW",
+        "amount": null,
+        "note": "Custom quote for six-zone installation"
+      }
+    ]
   },
-  rinnai: {
-    essential: [
-      { size: "7.3 kW", amount: 6390, previous: true },
-      { size: "9 kW", amount: 6790, previous: true },
-      { size: "10.5 kW", amount: 6890, previous: true },
-      { size: "12.5 kW", amount: 7990, previous: true },
-      { size: "14 kW", amount: 8790, previous: true },
+  "rinnai": {
+    "essential": [
+      {
+        "size": "9 kW",
+        "amount": null,
+        "note": "Custom quote for two-zone installation"
+      },
+      {
+        "size": "11 kW",
+        "amount": null,
+        "note": "Custom quote for two-zone installation"
+      },
+      {
+        "size": "13 kW",
+        "amount": null,
+        "note": "Custom quote for two-zone installation"
+      },
+      {
+        "size": "15 kW",
+        "amount": null,
+        "note": "Custom quote for two-zone installation"
+      },
+      {
+        "size": "18 kW",
+        "amount": null,
+        "note": "Custom quote for two-zone installation"
+      },
+      {
+        "size": "20 kW",
+        "amount": null,
+        "note": "Custom quote for two-zone installation"
+      }
     ],
-    comfort: [
-      { size: "10.5 kW", amount: 9390, previous: true },
-      { size: "12.5 kW", amount: 10290, previous: true },
-      { size: "14 kW", amount: 11190, previous: true },
-      { size: "17 kW", amount: 11990, previous: true },
+    "comfort": [
+      {
+        "size": "9 kW",
+        "amount": 8660,
+        "note": "Indicative standard installation price"
+      },
+      {
+        "size": "11 kW",
+        "amount": 9020,
+        "note": "Indicative standard installation price"
+      },
+      {
+        "size": "13 kW",
+        "amount": 9470,
+        "note": "Indicative standard installation price"
+      },
+      {
+        "size": "15 kW",
+        "amount": 9760,
+        "note": "Indicative standard installation price"
+      },
+      {
+        "size": "18 kW",
+        "amount": 10780,
+        "note": "Indicative standard installation price"
+      },
+      {
+        "size": "20 kW",
+        "amount": 12180,
+        "note": "Indicative standard installation price"
+      }
     ],
-    premium: [
-      { size: "12.5 kW", amount: 11490, previous: true },
-      { size: "14 kW", amount: 12390, previous: true },
-      { size: "17 kW", amount: 13090, previous: true },
-    ],
+    "premium": [
+      {
+        "size": "9 kW",
+        "amount": null,
+        "note": "Custom quote for six-zone installation"
+      },
+      {
+        "size": "11 kW",
+        "amount": null,
+        "note": "Custom quote for six-zone installation"
+      },
+      {
+        "size": "13 kW",
+        "amount": null,
+        "note": "Custom quote for six-zone installation"
+      },
+      {
+        "size": "15 kW",
+        "amount": null,
+        "note": "Custom quote for six-zone installation"
+      },
+      {
+        "size": "18 kW",
+        "amount": null,
+        "note": "Custom quote for six-zone installation"
+      },
+      {
+        "size": "20 kW",
+        "amount": null,
+        "note": "Custom quote for six-zone installation"
+      }
+    ]
   },
+  "mhi": {
+    "essential": [
+      {
+        "size": "10 kW",
+        "amount": null,
+        "note": "Custom quote for two-zone installation"
+      },
+      {
+        "size": "12.1 kW",
+        "amount": null,
+        "note": "Custom quote for two-zone installation"
+      },
+      {
+        "size": "14 kW",
+        "amount": null,
+        "note": "Custom quote for two-zone installation"
+      },
+      {
+        "size": "16 kW",
+        "amount": null,
+        "note": "Custom quote for two-zone installation"
+      }
+    ],
+    "comfort": [
+      {
+        "size": "10 kW",
+        "amount": 9030,
+        "note": "Indicative standard installation price"
+      },
+      {
+        "size": "12.1 kW",
+        "amount": 9720,
+        "note": "Indicative standard installation price"
+      },
+      {
+        "size": "14 kW",
+        "amount": 11580,
+        "note": "Indicative standard installation price"
+      },
+      {
+        "size": "16 kW",
+        "amount": 12260,
+        "note": "Indicative standard installation price"
+      }
+    ],
+    "premium": [
+      {
+        "size": "10 kW",
+        "amount": null,
+        "note": "Custom quote for six-zone installation"
+      },
+      {
+        "size": "12.1 kW",
+        "amount": null,
+        "note": "Custom quote for six-zone installation"
+      },
+      {
+        "size": "14 kW",
+        "amount": null,
+        "note": "Custom quote for six-zone installation"
+      },
+      {
+        "size": "16 kW",
+        "amount": null,
+        "note": "Custom quote for six-zone installation"
+      }
+    ]
+  }
 };
 
 const INCLUDED = [
@@ -103,7 +285,7 @@ const DuctedDaikinRinnai = () => {
   }, []);
   const currentPackage = PACKAGES.find((item) => item.id === packageId) || PACKAGES[1];
   const options = PRICE_LIST[brand][packageId];
-  const brandName = brand === "daikin" ? "Daikin" : "Rinnai";
+  const brandName = BRAND_NAMES[brand];
 
   const askForQuote = (option) => {
     setSelected({ brand: brandName, package: currentPackage, option });
@@ -129,8 +311,8 @@ const DuctedDaikinRinnai = () => {
   return (
     <>
       <Helmet>
-        <title>Daikin &amp; Rinnai Ducted Air Conditioning Packages | SplitsPro Sydney</title>
-        <meta name="description" content="Compare Daikin and Rinnai ducted air conditioning packages with 2, 4 or 6 zones and request a tailored installation quote from SplitsPro." />
+        <title>Daikin, Rinnai &amp; Mitsubishi Heavy Ducted Air Conditioning Packages | SplitsPro Sydney</title>
+        <meta name="description" content="Compare Daikin, Rinnai and Mitsubishi Heavy Industries ducted air conditioning packages with 2, 4 or 6 zones and request a tailored installation quote from SplitsPro." />
         <link rel="canonical" href="https://splitspro.com.au/ducted/daikin-rinnai/" />
       </Helmet>
 
@@ -138,7 +320,7 @@ const DuctedDaikinRinnai = () => {
         <div className="sp-container grid gap-10 py-16 sm:py-20 lg:grid-cols-2 lg:items-center">
           <div>
             <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#D8B77C]">SplitsPro · Ducted Air Conditioning</span>
-            <h1 className="mt-5 font-serif text-[clamp(44px,5vw,76px)] leading-[1.02] tracking-[-0.05em]">Daikin or Rinnai.<span className="block text-[#E5C794]">Comfort designed for your home.</span></h1>
+            <h1 className="mt-5 font-serif text-[clamp(44px,5vw,76px)] leading-[1.02] tracking-[-0.05em]">Daikin, Rinnai or Mitsubishi Heavy.<span className="block text-[#E5C794]">Comfort designed for your home.</span></h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/75">Compare ducted systems by brand, zones and outlets. Choose a package and we'll check the right capacity, layout and fully installed quote for your home.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <a href="#new-ducted-prices" className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-[#D8B77C] px-6 py-3 font-bold text-[#17130E]">See packages <ArrowRight className="h-4 w-4" /></a>
@@ -186,10 +368,10 @@ const DuctedDaikinRinnai = () => {
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#67625C] sm:text-base">Prices are indicative standard-install amounts, not fixed quotes. Final system size, airflow, pipe runs, electrical requirements, access and total price are confirmed in writing before work starts.</p>
 
           <div className="mt-9 flex flex-wrap gap-3" role="group" aria-label="Choose ducted brand">
-            {["daikin", "rinnai"].map((item) => (
+            {["daikin", "rinnai", "mhi"].map((item) => (
               <button key={item} type="button" onClick={() => { setBrand(item); setSelected(null); }} aria-pressed={brand === item}
                 className={brand === item ? "rounded-full bg-[#181818] px-7 py-3 text-sm font-bold text-white" : "rounded-full border border-[#CFC6B8] bg-white px-7 py-3 text-sm font-bold text-[#333]"}>
-                {item === "daikin" ? "Daikin" : "Rinnai"}
+                {BRAND_NAMES[item]}
               </button>
             ))}
           </div>
@@ -227,7 +409,7 @@ const DuctedDaikinRinnai = () => {
             ))}
           </div>
           <p className="mt-6 max-w-4xl text-xs leading-relaxed text-[#69655E]">
-            The 7.1 kW Daikin is shown for the 2-zone package only. Daikin 4-zone prices allow for up to eight outlets; 18 kW is awaiting supplier pricing. Six-zone Daikin packages require a tailored quote until the full controller, dampers, outlets, ducting and labour costs are verified. Rinnai prices remain from the previous package list pending re-costing. Larger 20–25 kW systems need individual design, airflow, power and installation checks before a firm quote.
+            Standard prices include GST, 4 zones, up to 6 outlets and up to 45 m of ductwork for suitable single-storey homes. Other packages are individually quoted. Rinnai nominal 15 and 18 kW systems have rated cooling capacities of 14 and 17 kW respectively. Daikin prices are indicative pending supplier and installation confirmation.
           </p>
         </div>
       </section>
