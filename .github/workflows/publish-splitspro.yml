@@ -64,7 +64,9 @@ jobs:
           # It renders prices even when React routing or JavaScript bundles fail.
           test -s build/ducted/daikin-rinnai/index.html
           grep -q 'id="price-cards"' build/ducted/daikin-rinnai/index.html
-          grep -q '\$9,590' build/ducted/daikin-rinnai/index.html
+          grep -q '\$9,910' build/ducted/daikin-rinnai/index.html
+          grep -q 'data-brand="mhi"' build/ducted/daikin-rinnai/index.html
+          grep -q '"18 kW",10780' build/ducted/daikin-rinnai/index.html
           test -s build/ducted/index.html
           mkdir -p build/split-systems/rinnai-local-offer build/deals
           cp build/index.html build/split-systems/rinnai-local-offer/index.html
