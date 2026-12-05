@@ -1,137 +1,231 @@
+// November 26 revised 4-zone, 6-outlet indicative standard package.
 window.SplitsProDuctedPackages = {
   "daikin": {
     "essential": [
       [
         "7.1 kW",
         null,
-        "2-zone only; price to be confirmed"
+        "Custom quote for two-zone installation"
       ]
     ],
     "comfort": [
       [
-        "8.5 kW",
-        null,
-        "Waiting for supplier cost"
-      ],
-      [
         "10 kW",
-        9590
+        9910,
+        "Indicative price pending final supplier and installation confirmation"
       ],
       [
         "12.5 kW",
-        10490
+        10810,
+        "Indicative price pending final supplier and installation confirmation"
       ],
       [
         "14 kW",
-        11290
+        11610,
+        "Indicative price pending final supplier and installation confirmation"
       ],
       [
         "16 kW",
-        11990
-      ],
-      [
-        "18 kW",
-        null,
-        "Waiting for supplier cost"
+        12310,
+        "Indicative price pending final supplier and installation confirmation"
       ],
       [
         "20 kW",
-        12590,
-        "Subject to detailed airflow and electrical assessment"
-      ],
-      [
-        "25 kW",
-        14490,
-        "Subject to detailed airflow and electrical assessment"
+        12910,
+        "Indicative price pending final supplier and installation confirmation"
       ]
     ],
     "premium": [
       [
         "10 kW",
-        10590
+        null,
+        "Custom quote for six-zone installation"
       ],
       [
         "12.5 kW",
-        11490
+        null,
+        "Custom quote for six-zone installation"
       ],
       [
         "14 kW",
-        12290
+        null,
+        "Custom quote for six-zone installation"
       ],
       [
         "16 kW",
-        12990
-      ],
-      [
-        "18 kW",
         null,
-        "Waiting for supplier cost"
+        "Custom quote for six-zone installation"
       ],
       [
         "20 kW",
-        13590,
-        "Subject to detailed airflow and electrical assessment"
-      ],
-      [
-        "25 kW",
-        15490,
-        "Subject to detailed airflow and electrical assessment"
+        null,
+        "Custom quote for six-zone installation"
       ]
     ]
   },
   "rinnai": {
     "essential": [
       [
-        "7.3 kW",
-        6390
-      ],
-      [
         "9 kW",
-        6790
+        null,
+        "Custom quote for two-zone installation"
       ],
       [
-        "10.5 kW",
-        6890
+        "11 kW",
+        null,
+        "Custom quote for two-zone installation"
       ],
       [
-        "12.5 kW",
-        7990
+        "13 kW",
+        null,
+        "Custom quote for two-zone installation"
       ],
       [
-        "14 kW",
-        8790
+        "15 kW",
+        null,
+        "Custom quote for two-zone installation"
+      ],
+      [
+        "18 kW",
+        null,
+        "Custom quote for two-zone installation"
+      ],
+      [
+        "20 kW",
+        null,
+        "Custom quote for two-zone installation"
       ]
     ],
     "comfort": [
       [
-        "10.5 kW",
-        9390
+        "9 kW",
+        8660,
+        "Indicative standard installation price"
       ],
       [
-        "12.5 kW",
-        10290
+        "11 kW",
+        9020,
+        "Indicative standard installation price"
       ],
       [
-        "14 kW",
-        11190
+        "13 kW",
+        9470,
+        "Indicative standard installation price"
       ],
       [
-        "17 kW",
-        11990
+        "15 kW",
+        9760,
+        "Indicative standard installation price"
+      ],
+      [
+        "18 kW",
+        10780,
+        "Indicative standard installation price"
+      ],
+      [
+        "20 kW",
+        12180,
+        "Indicative standard installation price"
       ]
     ],
     "premium": [
       [
-        "12.5 kW",
-        11490
+        "9 kW",
+        null,
+        "Custom quote for six-zone installation"
+      ],
+      [
+        "11 kW",
+        null,
+        "Custom quote for six-zone installation"
+      ],
+      [
+        "13 kW",
+        null,
+        "Custom quote for six-zone installation"
+      ],
+      [
+        "15 kW",
+        null,
+        "Custom quote for six-zone installation"
+      ],
+      [
+        "18 kW",
+        null,
+        "Custom quote for six-zone installation"
+      ],
+      [
+        "20 kW",
+        null,
+        "Custom quote for six-zone installation"
+      ]
+    ]
+  },
+  "mhi": {
+    "essential": [
+      [
+        "10 kW",
+        null,
+        "Custom quote for two-zone installation"
+      ],
+      [
+        "12.1 kW",
+        null,
+        "Custom quote for two-zone installation"
       ],
       [
         "14 kW",
-        12390
+        null,
+        "Custom quote for two-zone installation"
       ],
       [
-        "17 kW",
-        13090
+        "16 kW",
+        null,
+        "Custom quote for two-zone installation"
+      ]
+    ],
+    "comfort": [
+      [
+        "10 kW",
+        9030,
+        "Indicative standard installation price"
+      ],
+      [
+        "12.1 kW",
+        9720,
+        "Indicative standard installation price"
+      ],
+      [
+        "14 kW",
+        11580,
+        "Indicative standard installation price"
+      ],
+      [
+        "16 kW",
+        12260,
+        "Indicative standard installation price"
+      ]
+    ],
+    "premium": [
+      [
+        "10 kW",
+        null,
+        "Custom quote for six-zone installation"
+      ],
+      [
+        "12.1 kW",
+        null,
+        "Custom quote for six-zone installation"
+      ],
+      [
+        "14 kW",
+        null,
+        "Custom quote for six-zone installation"
+      ],
+      [
+        "16 kW",
+        null,
+        "Custom quote for six-zone installation"
       ]
     ]
   }
