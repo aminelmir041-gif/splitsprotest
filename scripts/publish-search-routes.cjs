@@ -80,8 +80,13 @@ for (const url of locations) {
     const links = (meta.links || primaryLinks).filter(([href]) => href !== route)
       .map(([href, name]) => '<li><a href="' + escapeHtml(href) + '">' + escapeHtml(name) + '</a></li>').join('');
     const heading = escapeHtml(meta.heading || meta.title.split(' | ')[0]);
-    html = html.replace(rootElement, () => '<div id="root"><main><h1>' + heading + '</h1><p>' + escapeHtml(meta.description) + '</p>' +
-      (meta.content || '') + '<nav aria-label="SplitsPro services"><ul>' + links + '</ul></nav></main></div>');
+    // Keep the crawlable HTML outside React's mount point. Mounting React over
+    // different server-generated markup causes React error #418 and a large
+    // layout shift when the app starts. JavaScript hides this fallback before
+    // first paint; non-JavaScript crawlers and visitors can still read it.
+    html = html.replace(rootElement, () => '<div id="seo-fallback"><main><h1>' + heading + '</h1><p>' + escapeHtml(meta.description) + '</p>' +
+      (meta.content || '') + '<nav aria-label="SplitsPro services"><ul>' + links + '</ul></nav></main></div><div id="root"></div>');
+    html = html.replace('</head>', '<style>.js #seo-fallback{display:none}</style><script>document.documentElement.classList.add("js")</script></head>');
   }
   html = html.replace('</head>', '<link data-rh="true" rel="canonical" href="' + escapeHtml(urlFor(route)) + '"></head>');
   if (route === '/') html = html.replace('</head>', '<link rel="preload" as="image" href="/images/home-hero-1600.webp" imagesrcset="/images/home-hero-900.webp 900w, /images/home-hero-1600.webp 1600w" imagesizes="100vw" fetchpriority="high"></head>');
